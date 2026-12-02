@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metric tree: PhonePe merchant QR pod</title>
+<meta name="description" content="A north star, input metrics and guardrails for a merchant QR payments pod, with the public data that could stand in for each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#ffffff; --ink:#16151a; --ink-2:#4d4b55; --rule:#dcdae0; --soft:#f5f4f7;
+  --in:#1f6f5c; --guard:#b3321d;
+  --sans:"Instrument Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+main{max-width:60rem;margin:0 auto;padding:3rem 1rem 4rem}
+h1,h2{font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:2rem;letter-spacing:-.015em}
+p{margin:.7rem 0 0;max-width:44rem}
+.meta{color:var(--ink-2);font-size:.9rem;margin-top:.4rem}
+.problem{font-size:1.1rem;margin-top:1.5rem}
+code,.fx{font-family:var(--mono);font-size:.78rem}
+a{color:var(--ink);text-underline-offset:3px}
+
+/* The tree */
+.tree{margin-top:2rem}
+.ns{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:1rem 1.2rem;max-width:34rem;margin:0 auto;text-align:center}
+.ns .k{font-family:var(--mono);font-size:.72rem;opacity:.75}
+.ns .name{font-size:1.35rem;font-weight:600;margin-top:.2rem}
+.ns .def{font-size:.92rem;margin-top:.25rem;opacity:.9}
+.ns .fx{display:block;margin-top:.5rem;color:#fff;opacity:.85}
+.stem{width:2px;height:1.4rem;background:var(--ink);margin:0 auto}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;position:relative;padding-top:1.4rem}
+.branches::before{content:"";position:absolute;top:0;left:16.66%;right:16.66%;border-top:2px solid var(--ink)}
+.br{position:relative;border:1.5px solid var(--in);border-radius:6px;padding:.9rem 1rem;background:var(--paper)}
+.br::before{content:"";position:absolute;top:calc(-1.4rem - 1.5px);left:50%;width:2px;height:1.4rem;background:var(--ink)}
+.br .tag{font-family:var(--mono);font-size:.7rem;color:var(--in)}
+.br h3{font-size:1.05rem;margin:.15rem 0 0}
+.br .fx{display:block;margin-top:.3rem;color:var(--ink-2)}
+.br ul{list-style:none;margin:.7rem 0 0;padding:0}
+.br li{border-top:1px solid var(--rule);padding:.5rem 0 .4rem}
+.br li b{font-weight:600;font-size:.92rem}
+.px{display:block;font-size:.8rem;color:var(--ink-2);margin-top:.15rem}
+.px::before{content:"public proxy → ";font-family:var(--mono);font-size:.7rem;color:var(--in)}
+.px.none::before{content:"public proxy → none; ";color:var(--ink-2)}
+.guard{margin-top:1rem;border:1.5px solid var(--guard);border-radius:6px;padding:.8rem 1rem}
+.guard .tag{font-family:var(--mono);font-size:.7rem;color:var(--guard)}
+.guard ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.5rem 1rem}
+.guard li{font-size:.88rem}
+.guard li b{display:block;font-weight:600}
+.guard li span{color:var(--ink-2);font-size:.8rem}
+
+.takeaway{margin-top:1.8rem;padding:1rem 1.2rem;background:var(--soft);border-left:3px solid var(--ink);font-size:1.05rem;max-width:none}
+
+/* Detail */
+.detail{margin-top:2.2rem;max-width:46rem}
+details{border-top:1px solid var(--rule);padding:.2rem 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:600;padding:.7rem 0;list-style-position:inside}
+summary:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+details>div{padding:0 0 1rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem;margin-top:.4rem}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:.4rem .8rem .4rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+pre{background:var(--soft);padding:.9rem 1rem;overflow-x:auto;font:.76rem/1.55 var(--mono);border-radius:4px;margin:.6rem 0 0}
+.num td:nth-child(2),.num td:nth-child(3){font-family:var(--mono);font-size:.8rem;white-space:nowrap}
+ol{padding-left:1.2rem;margin:.5rem 0 0}
+ol li{margin-top:.5rem}
+.label{display:inline-block;font-family:var(--mono);font-size:.68rem;border:1px solid var(--ink-2);border-radius:3px;padding:0 .3rem;color:var(--ink-2);vertical-align:2px}
+footer{margin-top:2.5rem;color:var(--ink-2);font-size:.84rem;max-width:46rem}
+footer p{max-width:none}
+
+@media (max-width:44rem){
+  h1{font-size:1.6rem}
+  .branches{grid-template-columns:1fr;padding-top:0;gap:0}
+  .branches::before{display:none}
+  .br{margin-top:1.4rem}
+  .br::before{top:calc(-1.4rem - 1.5px)}
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Metric tree: PhonePe merchant QR pod</h1>
+<p class="meta">Jai Wadhwa · Business Analyst, Merchant application · December 2026 · built from public information only</p>
+
+<p class="problem">A QR sticker on a shop counter is easy to count and says little. Many get handed out, and some are rarely scanned. The pod needs one number that moves only when real customers pay real shops, and a short list of levers under it that the team can own.</p>
+
+<div class="tree" role="figure" aria-label="Metric tree: north star, three input branches, guardrails">
+  <div class="ns">
+    <div class="k">North star</div>
+    <div class="name">Monthly transacting QR merchants</div>
+    <div class="def">Merchants paid by QR at least 10 times, by at least 5 different customers, in the last 30 days</div>
+    <span class="fx">= newly activated + retained + reactivated</span>
+  </div>
+  <div class="stem"></div>
+  <div class="branches">
+    <section class="br">
+      <div class="tag">Input 1 · acquire</div>
+      <h3>Newly activated</h3>
+      <span class="fx">= merchants onboarded × activation rate</span>
+      <ul>
+        <li><b>Merchants onboarded</b>, by field sales vs self-serve app<span class="px">PhonePe's reported merchant base (press, filings); Business-app download estimates</span></li>
+        <li><b>Activation rate</b>: share reaching the north-star bar within 30 days<span class="px none">internal only</span></li>
+        <li><b>Days to first payment</b><span class="px none">internal only</span></li>
+      </ul>
+    </section>
+    <section class="br">
+      <div class="tag">Input 2 · keep</div>
+      <h3>Retained + reactivated</h3>
+      <span class="fx">= last month's active × retention + dormant × win-back rate</span>
+      <ul>
+        <li><b>Month-on-month merchant retention</b>, by city tier and category<span class="px">reported merchant base vs NPCI P2M growth; if the base grows faster than payments, activity per merchant is falling</span></li>
+        <li><b>Win-back rate</b> of merchants dormant 60+ days<span class="px none">internal only</span></li>
+      </ul>
+    </section>
+    <section class="br">
+      <div class="tag">Input 3 · deepen, keeps merchants above the bar</div>
+      <h3>Payments per active merchant</h3>
+      <span class="fx">= P2M payments ÷ transacting merchants</span>
+      <ul>
+        <li><b>Distinct payers per merchant</b><span class="px none">internal only</span></li>
+        <li><b>Average ticket size</b><span class="px">NPCI monthly P2M value ÷ P2M volume</span></li>
+        <li><b>Smart Speaker attach rate</b>: active merchants with a speaker<span class="px">speaker deployment counts PhonePe has announced</span></li>
+      </ul>
+    </section>
+  </div>
+  <div class="guard">
+    <div class="tag">Guardrails · must not get worse while the tree grows</div>
+    <ul>
+      <li><b>Payment success rate</b><span>proxy: NPCI bank-wise technical decline data</span></li>
+      <li><b>Fraud and dispute rate</b><span>per 10k payments; proxy: none</span></li>
+      <li><b>Cost per activated merchant</b><span>field visits plus speaker hardware</span></li>
+      <li><b>Speaker returns and rental churn</b><span>proxy: none</span></li>
+      <li><b>Merchant support tickets</b><span>per 1,000 active merchants</span></li>
+    </ul>
+  </div>
+</div>
+
+<p class="takeaway"><b>Takeaway:</b> count shops that real customers pay, not stickers handed out. Grow that number by activating, keeping and deepening merchants, and stop when success rate, fraud or cost per merchant slips.</p>
+
+<div class="detail">
+<details>
+  <summary>Why this north star, and not volume or merchant count</summary>
+  <div>
+    <p><b>Registered merchants</b> rises with every onboarding drive, even when the QR is never scanned.</p>
+    <p><b>P2M volume or value</b> is driven by a small group of busy merchants. It can grow while the long tail of small shops goes quiet, and the pod's job is the long tail.</p>
+    <p><b>The 5-different-customers rule</b> filters out personal transfers routed through a merchant QR, and a shop owner paying themselves. The cut-offs of 10 payments and 5 payers are starting guesses. I'd set them from data: the level above which next-month retention stops improving.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Public data that could stand in for each metric</summary>
+  <div>
+    <p>None of these measure the pod directly. They work as a sanity check on direction and scale from outside the company.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Public source</th><th>What it gives</th><th>Stands in for</th><th>Caveat</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.npci.org.in/what-we-do/upi/product-statistics">NPCI UPI product statistics</a></td><td>Monthly UPI volume and value, India-wide</td><td>Market size; P2M ticket size where the split is published</td><td>Not split by acquirer</td></tr>
+        <tr><td><a href="https://www.npci.org.in/what-we-do/upi/upi-ecosystem-statistics">NPCI UPI ecosystem statistics</a></td><td>App-wise volume share; bank-wise decline rates</td><td>Share of payments; success-rate guardrail</td><td>App share is the payer side, not merchant acquiring</td></tr>
+        <tr><td><a href="https://www.rbi.org.in/Scripts/PaymentSystemsIndicators.aspx">RBI payment system indicators</a></td><td>Monthly payment volumes; acceptance infrastructure</td><td>Growth of QR acceptance across India</td><td>Industry-wide</td></tr>
+        <tr><td><a href="https://www.phonepe.com/press/">PhonePe press releases</a> and public filings</td><td>Reported merchant base, Smart Speaker deployments</td><td>Onboarded merchants; speaker attach</td><td>Company-reported, irregular dates</td></tr>
+        <tr><td>App-store download estimates for PhonePe Business</td><td>Monthly installs</td><td>Self-serve onboarding trend</td><td>Third-party estimates</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</details>
+
+<details>
+  <summary>Worked example <span class="label">illustrative numbers, not PhonePe data</span></summary>
+  <div>
+    <div class="tw"><table class="num">
+      <thead><tr><th>Piece</th><th>Calculation</th><th>Merchants</th></tr></thead>
+      <tbody>
+        <tr><td>Newly activated</td><td>20,000 onboarded × 50%</td><td>10,000</td></tr>
+        <tr><td>Retained</td><td>1,00,000 last month × 85%</td><td>85,000</td></tr>
+        <tr><td>Reactivated</td><td>30,000 dormant × 10%</td><td>3,000</td></tr>
+        <tr><td><b>North star this month</b></td><td>10,000 + 85,000 + 3,000</td><td><b>98,000</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>The north star fell 2% even though onboarding added 20,000 merchants. A 15% monthly loss of active merchants outweighs the new ones. That points the team at retention by city and category before another onboarding drive.</p>
+  </div>
+</details>
+
+<details>
+  <summary>SQL for the north star <span class="label">on a hypothetical table</span></summary>
+  <div>
+<pre>-- qr_payments(merchant_id, payer_id, paid_at, status, channel)
+-- merchants(merchant_id, owner_payer_id)
+WITH last_30 AS (
+  SELECT p.merchant_id,
+         COUNT(*)                   AS payments,
+         COUNT(DISTINCT p.payer_id) AS payers
+  FROM qr_payments p
+  JOIN merchants m ON m.merchant_id = p.merchant_id
+  WHERE p.status = 'SUCCESS'
+    AND p.channel IN ('STATIC_QR', 'DYNAMIC_QR')
+    AND p.paid_at &gt;= :month_end - INTERVAL '30 days'
+    AND p.paid_at &lt;  :month_end
+    AND p.payer_id &lt;&gt; m.owner_payer_id   -- drop self-payments
+  GROUP BY p.merchant_id
+)
+SELECT COUNT(*) AS transacting_qr_merchants
+FROM last_30
+WHERE payments &gt;= 10 AND payers &gt;= 5;</pre>
+    <p>Splitting it into new, retained and reactivated is the same query run for two consecutive months, joined on merchant_id, with each merchant tagged by its state last month.</p>
+  </div>
+</details>
+
+<details>
+  <summary>What I'd look at first</summary>
+  <div>
+    <ol>
+      <li><b>Where retention breaks.</b> Monthly merchant cohorts by city tier, category and onboarding channel. If field-onboarded merchants churn faster than self-serve ones, that changes how sales is paid.</li>
+      <li><b>Whether Smart Speakers cause the extra activity.</b> Compare payments per merchant before and after a speaker arrives, against similar merchants who got one later. That tests the speaker itself, not the kind of merchant who asks for one.</li>
+      <li><b>The cut-offs.</b> Check whether 10 payments and 5 payers is the right bar, using the point where next-month retention flattens.</li>
+    </ol>
+  </div>
+</details>
+</div>
+
+<footer>
+  <p>Written from public information. It uses no PhonePe internal data, and the numbers in the worked example are made up to show the arithmetic.</p>
+  <p>Jai Wadhwa · <a href="mailto:jai.w8a@gmail.com">jai.w8a@gmail.com</a> · <a href="https://www.linkedin.com/in/jai-wadhwa-8a0b631ba">LinkedIn</a></p>
+</footer>
+</main>
+</body>
+</html>
